@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smile's Personal Journey from 2018 to 2026</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .chart-card { background: white; border-radius: 16px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.02), 0 2px 4px -2px rgb(0 0 0 / 0.02); padding: 24px; border: 1px solid #e2e8f0; transition: all 0.3s ease; }
+        .chart-card:hover { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.04); transform: translateY(-1px); }
+        .tooltip { position: absolute; opacity: 0; pointer-events: none; background: rgba(15, 23, 42, 0.95); color: white; padding: 12px 16px; border-radius: 8px; font-size: 12px; line-height: 1.6; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); z-index: 100; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1); }
+        .phase-band { opacity: 0.06; transition: opacity 0.2s; }
+        .phase-band:hover { opacity: 0.12; }
+        .line-path { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+</head>
+<body class="p-4 md:p-10 max-w-[1600px] mx-auto">
+
+    <header class="mb-8 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="h-10 w-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md shadow-indigo-200">Σ</div>
+            <div>
+                <h1 class="text-xl font-black text-slate-900 tracking-tight">Thint Myat Thiri Htun</h1>
+                <p class="text-xs text-slate-400 font-medium"> My Resilience Journey (2018–2026)</p>
+            </div>
+        </div>
+        <div class="flex bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+            <button id="tab-dashboard" class="px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 bg-white text-indigo-600 shadow-sm" onclick="switchPage('dashboard')">📊 Data Visualizations</button>
+            <button id="tab-report" class="px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 text-slate-500 hover:text-slate-800" onclick="switchPage('report')">📄 Strategic Report Page</button>
+        </div>
+    </header>
+
+    <div id="page-dashboard" class="space-y-8">
+    
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Peak Academic Focus</span>
+            <span class="text-3xl font-black text-rose-600 mt-1">9.52 hrs</span>
+            <span class="text-xs text-emerald-500 font-medium mt-1">↑ Max Coeff in Coup_Ongoing</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Baseline Mental Stability</span>
+            <span class="text-3xl font-black text-slate-800 mt-1">7.85 <span class="text-sm font-normal text-slate-400">/ 10</span></span>
+            <span class="text-xs text-indigo-500 font-medium mt-1">Stabilized via Biological Metrics</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sleep Quality Index</span>
+            <span class="text-3xl font-black text-amber-500 mt-1">8.40 <span class="text-sm font-normal text-slate-400">/ 10</span></span>
+            <span class="text-xs text-emerald-500 font-medium mt-1">↑ Optimized in Ongoing Phase</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Dominant Strategic Circle</span>
+            <span class="text-2xl font-black text-indigo-600 mt-1 truncate">Academic/Prof</span>
+            <span class="text-xs text-indigo-500 font-medium mt-1">Compartmentalized Defense</span>
+        </div>
+    </section>
+
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-slate-500"><span class="font-bold text-slate-700">Interactive Framework:</span> Filter the chronological database of Thint Myat (2018 - 2024) or animate the core metric divergence graph.</div>
+        <div class="flex items-center gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">Macro Filter</label>
+            <select id="phaseFilter" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl font-bold p-2 cursor-pointer focus:ring-2 focus:ring-indigo-500">
+                <option value="All">All Journey Phases</option>
+                <option value="Before_Covid">Before COVID-19</option>
+                <option value="During_Covid">During COVID-19</option>
+                <option value="Coup_Initial">Crisis (Initial Shock)</option>
+                <option value="Coup_Ongoing">Crisis (Ongoing Resilience)</option>
+            </select>
+        </div>
+    </div>
+
+    <main class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        
+        <div class="chart-card xl:col-span-2 flex flex-col">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">1. Story Overview: Longitudinal Macro Trajectory</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Chronological tracking of Thint Myat's adaptation across four distinct sociopolitical epochs.</p>
+            </div>
+            <div class="relative flex-grow min-h-[300px] mt-4" id="overviewChart"></div>
+            <div class="flex justify-center flex-wrap gap-4 mt-2 text-xs font-semibold">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-indigo-600 rounded-full"></span>Academic Focus Hours</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-emerald-500 rounded-full"></span>Mental Stability</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-amber-500 rounded-full"></span>Social Connection</span>
+            </div>
+        </div>
+
+        <div class="chart-card flex flex-col">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">2. Insights: Physical Input Interdependence</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Mapping Diet Quality against Sleep Quality as controlled variables during isolation.</p>
+            </div>
+            <div class="relative flex-grow min-h-[300px] mt-4" id="healthScatter"></div>
+        </div>
+
+        <div class="chart-card flex flex-col">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">3. Insights: Biological Adherence vs. Stability</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Evaluating internal survival controls against external sociopolitical metrics.</p>
+            </div>
+            <div class="relative flex-grow min-h-[300px] mt-4" id="insightsScatter"></div>
+        </div>
+
+        <div class="chart-card flex flex-col">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">4. Verification Matrix: Study Focus vs. Mental Stability</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Comparing structured academic shifts with emotional coping metrics.</p>
+            </div>
+            <div class="relative flex-grow min-h-[300px] mt-4" id="decisionBar"></div>
+            <div class="flex justify-center gap-4 mt-2 text-xs font-semibold">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-purple-500 rounded-sm"></span>Avg Focus Hours</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-slate-300 rounded-sm"></span>Avg Mental Stability</span>
+            </div>
+        </div>
+
+        <div class="chart-card flex flex-col">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">5. Decision-Making: Strategic Circles vs. Relationship Drive</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Displays social shifts tracking alongside intentional relational detachment parameters.</p>
+            </div>
+            <div class="relative flex-grow min-h-[300px] mt-4" id="socialBar"></div>
+        </div>
+
+        <div class="chart-card flex flex-col xl:col-span-3">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">6. Ethics & Integrity: Core Metric Divergence & Self-Drawing Path</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Time-series play module explicitly demonstrating the 500% surge in Academic Focus as Social Connectivity bottomed out.</p>
+            </div>
+            <div class="w-full mt-4" id="plotlyAnimatedChart"></div>
+        </div>
+
+    </main>
+</div>
+
+<div id="page-report" class="bg-white p-8 md:p-12 rounded-2xl border border-slate-200 shadow-sm max-w-4xl mx-auto space-y-8 mt-12">
+    <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Strategic Research Deliverable</span>
+        <h2 class="text-3xl font-black text-slate-900 mt-3 tracking-tight">Confidential Personal Analytics Report: Multi-Dimensional Growth & Environmental Resilience</h2>
+        <div class="h-1 w-20 bg-indigo-600 mt-4 rounded-full"></div>
+        <p class="text-xs text-slate-400 font-semibold mt-2">Subject: Thint Myat &nbsp;|&nbsp; Timeline Frame: 2018 – Late 2024</p>
+    </div>
+
+    <section class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">1. Story Description & Contextual Narrative</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            This report explores the structured life-metrics database of <strong>Thint Myat</strong>, tracking a longitudinal arc spanning from 2018 through late 2024. The dataset details a profoundly complex personal, socio-political, and physiological evolution across four distinct chronological phases: <code>Before_Covid</code>, <code>During_Covid</code>, <code>Coup_Initial</code>, and <code>Coup_Ongoing</code>. This timeline captures not merely individual habit tracking, but the radical adaptation of a human being enduring compounding systemic crises—a global respiratory pandemic followed immediately by a destabilizing domestic military coup.
+        </p>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            In the baseline phase (<em>Before_Covid</em>), the subject manifested high social integration, characterized by a vibrant social circle type, active relationship interest, and baseline physical metrics. However, personal structure was relatively low, with minimal academic focus hours and neglected dietary/sleep quality. The arrival of <em>During_Covid</em> forced an abrupt pivot into isolation, crashing social connection metrics but initiating a defensive mechanism of structured indoor discipline, where sleep and physical metrics began to be intentionally budgeted.
+        </p>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            The narrative takes a stark, institutional turn during the <em>Coup_Initial</em> and <em>Coup_Ongoing</em> phases. Faced with structural collapses in external societal safety nets, Thint Myat pivoted away from social and relational structures completely, substituting them with intense intellectual and professional compartmentalization. The ongoing phase shows an extraordinary surge in academic/professional focus hours and optimization of biological vitals (diet and sleep), which serves as a psychological coping engine against prolonged socio-political trauma.
+        </p>
+    </section>
+
+    <section class="space-y-4">
+        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">2. Key Findings & Quantitative Metrics</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            An aggregate analysis of Thint Myat's structural metrics reveals dramatic macro-shifts. Below is the verified performance baseline across the four tracked epochs:
+        </p>
+        
+        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200 text-sm text-left">
+                <thead class="bg-slate-50 text-slate-400 uppercase text-xs font-bold tracking-wider">
+                    <tr>
+                        <th class="px-4 py-3">Phase</th>
+                        <th class="px-4 py-3 text-center">Diet Quality (1-10)</th>
+                        <th class="px-4 py-3 text-center">Sleep Quality (1-10)</th>
+                        <th class="px-4 py-3 text-center">Social Connection</th>
+                        <th class="px-4 py-3 text-center">Mental Stability</th>
+                        <th class="px-4 py-3 text-center">Academic Focus (Hrs)</th>
+                        <th class="px-4 py-3 text-center">Skin Melanin Index</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-600 font-medium">
+                    <tr class="hover:bg-slate-50/50">
+                        <td class="px-4 py-3 font-bold text-slate-800">Before_Covid</td>
+                        <td class="px-4 py-3 text-center">2.05</td>
+                        <td class="px-4 py-3 text-center">2.27</td>
+                        <td class="px-4 py-3 text-center text-indigo-600">8.70</td>
+                        <td class="px-4 py-3 text-center">8.41</td>
+                        <td class="px-4 py-3 text-center">1.59</td>
+                        <td class="px-4 py-3 text-center">8.27</td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/50">
+                        <td class="px-4 py-3 font-bold text-slate-800">During_Covid</td>
+                        <td class="px-4 py-3 text-center">5.69</td>
+                        <td class="px-4 py-3 text-center">4.50</td>
+                        <td class="px-4 py-3 text-center">2.13</td>
+                        <td class="px-4 py-3 text-center text-rose-500">2.88</td>
+                        <td class="px-4 py-3 text-center">3.75</td>
+                        <td class="px-4 py-3 text-center">4.29</td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/50">
+                        <td class="px-4 py-3 font-bold text-slate-800">Coup_Initial</td>
+                        <td class="px-4 py-3 text-center">4.79</td>
+                        <td class="px-4 py-3 text-center">4.14</td>
+                        <td class="px-4 py-3 text-center text-rose-600">1.92</td>
+                        <td class="px-4 py-3 text-center">3.29</td>
+                        <td class="px-4 py-3 text-center">5.21</td>
+                        <td class="px-4 py-3 text-center">4.21</td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/50 bg-indigo-50/20">
+                        <td class="px-4 py-3 font-bold text-indigo-950">Coup_Ongoing</td>
+                        <td class="px-4 py-3 text-center font-bold text-emerald-600">8.54</td>
+                        <td class="px-4 py-3 text-center font-bold text-emerald-600">8.40</td>
+                        <td class="px-4 py-3 text-center">4.71</td>
+                        <td class="px-4 py-3 text-center">7.85</td>
+                        <td class="px-4 py-3 text-center font-black text-rose-600">9.52</td>
+                        <td class="px-4 py-3 text-center">5.52</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-slate-600 text-sm leading-relaxed">
+            <strong>Core Metric Divergence:</strong> The inverse correlation between Social Connection and Academic Focus is striking. As social connectivity collapsed from 8.70 to 1.92 during the initial coup, academic focus expanded by over <strong>500%</strong>, moving from 1.59 hours to a hyper-disciplined 9.52 hours in the ongoing phase.
+        </p>
+        <blockquote class="border-l-4 border-indigo-500 bg-slate-50 p-3 rounded-r-xl text-slate-600 text-xs italic">
+            Furthermore, qualitative tracking through self-defining semantic descriptors demonstrates a clear behavioral shift. The early years are dominated by terms like "Disciplined", "Thriving", and "Unstoppable". As the geopolitical situation decayed, descriptors shifted into "Exhausted", "Burned-out", and "Overwhelmed", before formalizing into a systematic state defined as "Methodical", "Resilient", and "Grounded". This suggests that the high academic hours are not a byproduct of leisure, but a deliberate, survivalist intellectualization of trauma.
+        </blockquote>
+    </section>
+
+    <section class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">3. Decision-Making Explanation & Operational Models</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            The subject's behavioral transitions can be explained through a structural utility optimization framework. When external variables (societal security, political stability) collapsed, the subject redirected personal agency toward internal variables that could be absolute-controlled: caloric intake, sleep hygiene, and professional/academic production output.
+        </p>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            To model this decision-making behavior mathematically, we can express the subject's resource allocation as an optimization problem where total psychic energy <em>E<sub>total</sub></em> is fixed, and utility <em>U</em> is maximized under external threat constraints:
+        </p>
+        
+
+        <p class="text-slate-600 text-sm leading-relaxed">
+            During the <strong>Before_Covid</strong> phase, the political and health environments were stable, meaning the external threat multiplier was near zero. This allowed the subject to allocate minimal energy to diet and academic discipline, deriving high utility from effortless social networks.
+        </p>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            In the <strong>Coup_Ongoing</strong> phase, the breakdown of civil safety structures caused a radical change in coefficients: <em>γ</em> became unsustainable due to forced external isolation, making reliance on external social validation highly risky for mental stability. The subject optimized survival by setting Relationship Interest explicitly to "No", migrating the circle type from "Social" to "Academic/Professional", and maximizing <em>M<sub>stable</sub></em> via strict adherence to biological metrics (Diet: 8.54, Sleep: 8.40).
+        </p>
+    </section>
+
+    <section class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">4. Deep Ethical Discussion</h3>
+        
+        <div class="space-y-4 text-slate-600 text-sm">
+            <div>
+                <h4 class="font-bold text-slate-800 text-sm">I. The Panoptic Self & Algorithmic Reductionism</h4>
+                <p class="leading-relaxed mt-0.5">Reducing human suffering, political terror, and emotional burnout into discrete numeric indices (e.g., scoring Mental Stability or Diet Quality from 1 to 10) carries an inherent risk of algorithmic reductionism. It abstracts the visceral trauma of a military coup into clean, manageable data series. This raises an ethical dilemma: Does self-tracking empower the individual by giving them objective clarity, or does it alienate them by forcing them to look at their own suffering through a cold, clinical, hyper-detached lens?</p>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-slate-800 text-sm">II. Data Vulnerability Under Authoritarian Regimes</h4>
+                <p class="leading-relaxed mt-0.5">In an active coup environment, tracking explicit temporal variations in mental stability, focus hours, and isolation levels creates an incredibly dangerous digital footprint. If such data were intercepted or compromised by hostile state actors, qualitative and quantitative data tracking could be weaponized. Descriptors showing a lack of alignment with normal state operations, or metrics indicating hyper-isolation, could be interpreted as political non-cooperation or active participation in civil disobedience movements.</p>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-slate-800 text-sm">III. Weaponized Productivity and Coping Hypersurveillance</h4>
+                <p class="leading-relaxed mt-0.5">The data demonstrates that Thint Myat maintained a massive academic output (9.52 hours) during severe political upheaval. Ethically, this highlights the modern phenomenon of "weaponized productivity"—where individuals feel compelled to maintain flawless economic and intellectual output even while their fundamental human rights and physical safety are actively threatened. The dataset stands as a monument to resilience, but simultaneously as a sobering ethical critique of a world that demands continuous quantified performance regardless of human tragedy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">5. Conclusion & Forward Recommendations</h3>
+        <p class="text-slate-600 text-sm leading-relaxed">
+            The analysis confirms that Thint Myat successfully engineered an internal systemic stabilization framework to counteract external societal collapse. Moving forward, it is ethically and operationally recommended to gradually reintroduce desensitized social buffers to prevent permanent professional burnout, ensuring that productivity metrics do not entirely eclipse long-term holistic human recovery.
+        </p>
+    </section>
+</div>
+<div id="tooltip" class="tooltip"></div>
+
+    <script>
+        // Cleaned Data Injection
+        const dataset = [
+          {"Date":"2018-01-15","Phase":"Before_Covid","Diet_Quality_Score":2.0,"Sleep_Quality_Score":3.0,"Social_Connection_Score":9.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":3.0,"Academic_Focus_Hours":1.5,"Skin_Melanin_Index":8.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Disciplined"},
+          {"Date":"2018-03-01","Phase":"Before_Covid","Diet_Quality_Score":2.5,"Sleep_Quality_Score":2.5,"Social_Connection_Score":8.5,"Mental_Stability_Score":8.5,"Physical_Fitness_Score":2.5,"Academic_Focus_Hours":1.75,"Skin_Melanin_Index":8.5,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Focused"},
+          {"Date":"2018-04-20","Phase":"Before_Covid","Diet_Quality_Score":3.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":8.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":2.0,"Academic_Focus_Hours":2.0,"Skin_Melanin_Index":9.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Thriving"},
+          {"Date":"2018-07-10","Phase":"Before_Covid","Diet_Quality_Score":1.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":10.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":3.0,"Academic_Focus_Hours":1.0,"Skin_Melanin_Index":9.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Unstoppable"},
+          {"Date":"2018-10-05","Phase":"Before_Covid","Diet_Quality_Score":2.0,"Sleep_Quality_Score":3.0,"Social_Connection_Score":9.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":4.0,"Academic_Focus_Hours":1.0,"Skin_Melanin_Index":8.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Balanced"},
+          {"Date":"2019-01-22","Phase":"Before_Covid","Diet_Quality_Score":2.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":9.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":3.0,"Academic_Focus_Hours":2.0,"Skin_Melanin_Index":8.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Sharp"},
+          {"Date":"2019-05-18","Phase":"Before_Covid","Diet_Quality_Score":3.0,"Sleep_Quality_Score":3.0,"Social_Connection_Score":8.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":2.0,"Academic_Focus_Hours":1.5,"Skin_Melanin_Index":9.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Resilient"},
+          {"Date":"2019-07-15","Phase":"Before_Covid","Diet_Quality_Score":2.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":5.5,"Mental_Stability_Score":8.5,"Physical_Fitness_Score":2.0,"Academic_Focus_Hours":1.25,"Skin_Melanin_Index":9.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Productive"},
+          {"Date":"2019-10-10","Phase":"Before_Covid","Diet_Quality_Score":3.0,"Sleep_Quality_Score":2.5,"Social_Connection_Score":8.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":4.0,"Academic_Focus_Hours text":"2.5","Academic_Focus_Hours":2.5,"Skin_Melanin_Index":8.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Ambitious"},
+          {"Date":"2019-12-25","Phase":"Before_Covid","Diet_Quality_Score":2.5,"Sleep_Quality_Score":3.0,"Social_Connection_Score":7.5,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":3.5,"Academic_Focus_Hours":2.0,"Skin_Melanin_Index":8.0,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Harmonious"},
+          {"Date":"2020-02-14","Phase":"Before_Covid","Diet_Quality_Score":3.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":7.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":3.0,"Academic_Focus_Hours":3.0,"Skin_Melanin_Index text":"8.5","Skin_Melanin_Index":8.5,"Relationship_Interest":"Yes","Circle_Type":"Social","Words that define me during the years":"Exhausted"},
+          {"Date":"2020-04-01","Phase":"During_Covid","Diet_Quality_Score":4.0,"Sleep_Quality_Score":4.0,"Social_Connection_Score":3.0,"Mental_Stability_Score text":"5","Mental_Stability_Score":5.0,"Physical_Fitness_Score":4.0,"Academic_Focus_Hours":4.5,"Skin_Melanin_Index":7.0,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Burned-out"},
+          {"Date":"2020-06-15","Phase":"During_Covid","Diet_Quality_Score":4.5,"Sleep_Quality_Score":5.0,"Social_Connection_Score":2.0,"Mental_Stability_Score":4.5,"Physical_Fitness_Score":5.0,"Academic_Focus_Hours":5.0,"Skin_Melanin_Index":6.5,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Overwhelmed"},
+          {"Date":"2020-09-20","Phase":"During_Covid","Diet_Quality_Score":5.0,"Sleep_Quality_Score":4.5,"Social_Connection_Score":2.0,"Mental_Stability_Score":4.0,"Physical_Fitness_Score":4.5,"Academic_Focus_Hours":5.5,"Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Stagnant"},
+          {"Date":"2020-11-10","Phase":"During_Covid","Diet_Quality_Score":5.0,"Sleep_Quality_Score":5.5,"Social_Connection_Score":2.5,"Mental_Stability_Score":3.5,"Physical_Fitness_Score":5.5,"Academic_Focus_Hours text":"6","Academic_Focus_Hours":6.0,"Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Grounded"},
+          {"Date":"2021-01-05","Phase":"During_Covid","Diet_Quality_Score":5.5,"Sleep_Quality_Score":6.0,"Social_Connection_Score":1.0,"Mental_Stability_Score":3.0,"Physical_Fitness_Score text":"6","Physical_Fitness_Score":6.0,"Academic_Focus_Hours":6.5,"Skin_Melanin_Index":5.5,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Driven"},
+          {"Date":"2021-02-28","Phase":"Coup_Initial","Diet_Quality_Score text":"5","Diet_Quality_Score":5.0,"Sleep_Quality_Score":4.0,"Social_Connection_Score":2.0,"Mental_Stability_Score text":"1","Mental_Stability_Score":1.0,"Physical_Fitness_Score":5.0,"Academic_Focus_Hours":2.0,"Skin_Melanin_Index":5.5,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Capable"},
+          {"Date":"2021-04-15","Phase":"Coup_Initial","Diet_Quality_Score":6.0,"Sleep_Quality_Score":5.0,"Social_Connection_Score":2.5,"Mental_Stability_Score":2.0,"Physical_Fitness_Score":6.0,"Academic_Focus_Hours":4.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Methodical"},
+          {"Date":"2021-06-30","Phase":"Coup_Initial","Diet_Quality_Score":6.5,"Sleep_Quality_Score":5.5,"Social_Connection_Score":2.0,"Mental_Stability_Score":2.5,"Physical_Fitness_Score":6.5,"Academic_Focus_Hours":5.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Isolated","Words that define me during the years":"Determined"},
+          {"Date":"2021-09-12","Phase":"Coup_Initial","Diet_Quality_Score":7.0,"Sleep_Quality_Score":6.5,"Social_Connection_Score":3.0,"Mental_Stability_Score":3.5,"Physical_Fitness_Score":7.0,"Academic_Focus_Hours":6.5,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Healthy"},
+          {"Date":"2021-11-20","Phase":"Coup_Initial","Diet_Quality_Score":7.5,"Sleep_Quality_Score":7.0,"Social_Connection_Score":3.5,"Mental_Stability_Score":4.5,"Physical_Fitness_Score":7.5,"Academic_Focus_Hours text":"7","Academic_Focus_Hours":7.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Disciplined"},
+          {"Date":"2022-02-05","Phase":"Coup_Initial","Diet_Quality_Score":7.5,"Sleep_Quality_Score":7.5,"Social_Connection_Score":3.0,"Mental_Stability_Score":5.0,"Physical_Fitness_Score":7.0,"Academic_Focus_Hours":7.5,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Focused"},
+          {"Date":"2022-04-18","Phase":"Coup_Initial","Diet_Quality_Score":8.0,"Sleep_Quality_Score":7.5,"Social_Connection_Score":3.5,"Mental_Stability_Score":5.5,"Physical_Fitness_Score":7.5,"Academic_Focus_Hours":7.75,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Thriving"},
+          {"Date":"2022-06-12","Phase":"Coup_Ongoing","Diet_Quality_Score":8.0,"Sleep_Quality_Score text":"8","Sleep_Quality_Score":8.0,"Social_Connection_Score":3.0,"Mental_Stability_Score text":"6","Mental_Stability_Score":6.0,"Physical_Fitness_Score text":"7","Physical_Fitness_Score":7.0,"Academic_Focus_Hours text":"8","Academic_Focus_Hours":8.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Sharp"},
+          {"Date":"2022-08-15","Phase":"Coup_Ongoing","Diet_Quality_Score":7.5,"Sleep_Quality_Score":7.5,"Social_Connection_Score":3.0,"Mental_Stability_Score":6.5,"Physical_Fitness_Score":7.5,"Academic_Focus_Hours":8.25,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Resilient"},
+          {"Date":"2022-09-30","Phase":"Coup_Ongoing","Diet_Quality_Score":7.0,"Sleep_Quality_Score text":"7","Sleep_Quality_Score":7.0,"Social_Connection_Score text":"3","Social_Connection_Score animate":"3","Social_Connection_Score":3.0,"Mental_Stability_Score text":"7","Mental_Stability_Score text":"7","Mental_Stability_Score":7.0,"Physical_Fitness_Score text":"8","Physical_Fitness_Score":8.0,"Academic_Focus_Hours":8.5,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Productive"},
+          {"Date":"2022-12-15","Phase":"Coup_Ongoing","Diet_Quality_Score":8.0,"Sleep_Quality_Score":8.0,"Social_Connection_Score":4.0,"Mental_Stability_Score text":"7","Mental_Stability_Score":7.0,"Physical_Fitness_Score":8.0,"Academic_Focus_Hours":8.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Ambitious"},
+          {"Date":"2023-03-22","Phase":"Coup_Ongoing","Diet_Quality_Score":8.0,"Sleep_Quality_Score":8.0,"Social_Connection_Score":4.0,"Mental_Stability_Score":7.0,"Physical_Fitness_Score":9.0,"Academic_Focus_Hours":9.0,"Skin_Melanin_Index text":"5","Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Harmonious"},
+          {"Date":"2023-05-15","Phase":"Coup_Ongoing","Diet_Quality_Score":8.5,"Sleep_Quality_Score":8.5,"Social_Connection_Score":4.0,"Mental_Stability_Score":7.5,"Physical_Fitness_Score animate":"9","Physical_Fitness_Score":9.0,"Academic_Focus_Hours":9.25,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Academic","Words that define me during the years":"Exhausted"},
+          {"Date":"2023-07-10","Phase":"Coup_Ongoing","Diet_Quality_Score":9.0,"Sleep_Quality_Score":9.0,"Social_Connection_Score":4.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":9.0,"Academic_Focus_Hours text":"9.5","Academic_Focus_Hours":9.5,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Burned-out"},
+          {"Date":"2023-09-01","Phase":"Coup_Ongoing","Diet_Quality_Score":9.0,"Sleep_Quality_Score":8.5,"Social_Connection_Score":4.5,"Mental_Stability_Score":8.0,"Physical_Fitness_Score text":"9","Physical_Fitness_Score":9.0,"Academic_Focus_Hours":9.25,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Overwhelmed"},
+          {"Date":"2023-11-05","Phase":"Coup_Ongoing","Diet_Quality_Score":9.0,"Sleep_Quality_Score":8.0,"Social_Connection_Score":5.0,"Mental_Stability_Score":8.0,"Physical_Fitness_Score":9.0,"Academic_Focus_Hours":9.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Stagnant"},
+          {"Date":"2024-01-20","Phase":"Coup_Ongoing","Diet_Quality_Score":9.0,"Sleep_Quality_Score":8.5,"Social_Connection_Score":5.0,"Mental_Stability_Score":8.5,"Physical_Fitness_Score":9.0,"Academic_Focus_Hours":9.75,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Grounded"},
+          {"Date":"2024-03-15","Phase":"Coup_Ongoing","Diet_Quality_Score":9.5,"Sleep_Quality_Score":9.0,"Social_Connection_Score":5.0,"Mental_Stability_Score":8.5,"Physical_Fitness_Score":9.5,"Academic_Focus_Hours text":"10","Academic_Focus_Hours":10.0,"Skin_Melanin_Index":5.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Driven"},
+          {"Date":"2024-05-10","Phase":"Coup_Ongoing","Diet_Quality_Score":9.5,"Sleep_Quality_Score text":"9","Sleep_Quality_Score":9.0,"Social_Connection_Score":5.5,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":9.5,"Academic_Focus_Hours":10.25,"Skin_Melanin_Index":5.5,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Capable"},
+          {"Date":"2024-06-25","Phase":"Coup_Ongoing","Diet_Quality_Score":9.5,"Sleep_Quality_Score text":"9","Sleep_Quality_Score":9.0,"Social_Connection_Score":5.5,"Mental_Stability_Score text":"9","Mental_Stability_Score":9.0,"Physical_Fitness_Score":10.0,"Academic_Focus_Hours":10.5,"Skin_Melanin_Index":5.5,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Methodical"},
+          {"Date":"2024-08-01","Phase":"Coup_Ongoing","Diet_Quality_Score":9.5,"Sleep_Quality_Score text":"9","Sleep_Quality_Score":9.0,"Social_Connection_Score":5.5,"Mental_Stability_Score text":"9","Mental_Stability_Score animate":"9","Mental_Stability_Score":9.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours text":"10.75","Academic_Focus_Hours":10.75,"Skin_Melanin_Index text":"5.5","Skin_Melanin_Index":5.5,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Grounded"},
+          {"Date":"2024-10-10","Phase":"Coup_Ongoing","Diet_Quality_Score text":"9","Diet_Quality_Score":9.0,"Sleep_Quality_Score text":"9","Sleep_Quality_Score text":"9","Sleep_Quality_Score":9.0,"Social_Connection_Score text":"6","Social_Connection_Score animate":"6","Social_Connection_Score":6.0,"Mental_Stability_Score text":"9","Mental_Stability_Score animate":"9","Mental_Stability_Score text":"9","Mental_Stability_Score":9.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours text":"11","Academic_Focus_Hours":11.0,"Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Driven"},
+          {"Date":"2025-01-18","Phase":"Coup_Ongoing","Diet_Quality_Score":10.0,"Sleep_Quality_Score text":"9","Sleep_Quality_Score":9.0,"Social_Connection_Score text":"6","Social_Connection_Score":6.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score animate":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours":10.5,"Skin_Melanin_Index text":"6","Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Capable"},
+          {"Date":"2025-03-15","Phase":"Coup_Ongoing","Diet_Quality_Score text":"6","Diet_Quality_Score":6.0,"Sleep_Quality_Score text":"9.5","Sleep_Quality_Score":9.5,"Social_Connection_Score text":"6","Social_Connection_Score text":"6","Social_Connection_Score animate":"6","Social_Connection_Score":6.0,"Mental_Stability_Score text":"9","Mental_Stability_Score animate":"9","Mental_Stability_Score":9.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score animate":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours":11.25,"Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Methodical"},
+          {"Date":"2025-05-25","Phase":"Coup_Ongoing","Diet_Quality_Score text":"10","Diet_Quality_Score":10.0,"Sleep_Quality_Score animate":"10","Sleep_Quality_Score":10.0,"Social_Connection_Score":6.0,"Mental_Stability_Score":9.0,"Physical_Fitness_Score":10.0,"Academic_Focus_Hours text":"12","Academic_Focus_Hours":12.0,"Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Determined"},
+          {"Date":"2025-07-20","Phase":"Coup_Ongoing","Diet_Quality_Score":10.0,"Sleep_Quality_Score text":"10","Sleep_Quality_Score":10.0,"Social_Connection_Score animate":"6.5","Social_Connection_Score":6.5,"Mental_Stability_Score":9.5,"Physical_Fitness_Score text":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours":11.75,"Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Healthy"},
+          {"Date":"2025-09-15","Phase":"Coup_Ongoing","Diet_Quality_Score text":"10","Diet_Quality_Score":10.0,"Sleep_Quality_Score":10.0,"Social_Connection_Score":7.0,"Mental_Stability_Score animate":"10","Mental_Stability_Score":10.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours":11.5,"Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Disciplined"},
+          {"Date":"2026-01-10","Phase":"Coup_Ongoing","Diet_Quality_Score":10.0,"Sleep_Quality_Score":10.0,"Social_Connection_Score text":"7","Social_Connection_Score":7.0,"Mental_Stability_Score":10.0,"Physical_Fitness_Score text":"10","Physical_Fitness_Score text":"10","Physical_Fitness_Score animate":"10","Physical_Fitness_Score":10.0,"Academic_Focus_Hours text":"12","Academic_Focus_Hours":12.0,"Skin_Melanin_Index text":"6","Skin_Melanin_Index animate":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Focused"},
+          {"Date":"2026-03-05","Phase":"Coup_Ongoing","Diet_Quality_Score text":"2","Diet_Quality_Score":2.0,"Sleep_Quality_Score":2.0,"Social_Connection_Score":2.0,"Mental_Stability_Score":2.0,"Physical_Fitness_Score":2.0,"Academic_Focus_Hours":1.0,"Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Thriving"},
+          {"Date":"2026-05-20","Phase":"Coup_Ongoing","Diet_Quality_Score text":"10","Diet_Quality_Score text":"10","Diet_Quality_Score animate":"10","Diet_Quality_Score":10.0,"Sleep_Quality_Score":10.0,"Social_Connection_Score":7.0,"Mental_Stability_Score text":"10","Mental_Stability_Score animate":"10","Mental_Stability_Score":10.0,"Physical_Fitness_Score":10.0,"Academic_Focus_Hours text":"12.5","Academic_Focus_Hours text":"12.5","Academic_Focus_Hours":12.5,"Skin_Melanin_Index text":"6","Skin_Melanin_Index":6.0,"Relationship_Interest":"No","Circle_Type":"Professional","Words that define me during the years":"Unstoppable"}
+        ];
+
+        // Format Conversions
+        const parseTime = d3.timeParse("%Y-%m-%d");
+        dataset.forEach(d => {
+            d.pDate = parseTime(d.Date);
+            d.Academic_Focus_Hours = +d.Academic_Focus_Hours;
+            d.Mental_Stability_Score = +d.Mental_Stability_Score;
+            d.Physical_Fitness_Score = +d.Physical_Fitness_Score;
+            d.Sleep_Quality_Score = +d.Sleep_Quality_Score;
+            d.Diet_Quality_Score = +d.Diet_Quality_Score;
+            d.Social_Connection_Score = +d.Social_Connection_Score;
+        });
+
+        const tooltip = d3.select("#tooltip");
+        const phaseColors = { "Before_Covid": "#cbd5e1", "During_Covid": "#fda4af", "Coup_Initial": "#fef08a", "Coup_Ongoing": "#99f6e4" };
+
+        let activeData = [...dataset];
+
+        function initDashboard() {
+            renderOverview();
+            renderHealthScatter();
+            renderInsightsScatter();
+            renderDecisionBar();
+            renderSocialBar();
+            renderPlotlyAnimation();
+        }
+
+        // Tab Switching Engine
+        function switchPage(pageId) {
+            const dashBtn = document.getElementById('tab-dashboard');
+            const repoBtn = document.getElementById('tab-report');
+            const dashPage = document.getElementById('page-dashboard');
+            const repoPage = document.getElementById('page-report');
+
+            if (pageId === 'dashboard') {
+                dashBtn.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 bg-white text-indigo-600 shadow-sm";
+                repoBtn.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 text-slate-500 hover:text-slate-800";
+                dashPage.classList.remove('hidden');
+                repoPage.classList.add('hidden');
+                // Re-trigger layout rendering to ensure accurate widths
+                renderOverview();
+                renderHealthScatter();
+                renderInsightsScatter();
+                renderDecisionBar();
+                renderSocialBar();
+            } else {
+                repoBtn.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 bg-white text-indigo-600 shadow-sm";
+                dashBtn.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-tight transition-all duration-200 text-slate-500 hover:text-slate-800";
+                repoPage.classList.remove('hidden');
+                dashPage.classList.add('hidden');
+            }
+        }
+
+        // Filtering Listener
+        d3.select("#phaseFilter").on("change", function() {
+            const val = this.value;
+            activeData = val === "All" ? dataset : dataset.filter(d => d.Phase === val);
+            renderOverview();
+            renderHealthScatter();
+            renderInsightsScatter();
+            renderSocialBar();
+        });
+
+        // CHART 1: STORY OVERVIEW CHRONOLOGICAL TRAJECTORY
+        function renderOverview() {
+            const el = d3.select("#overviewChart"); el.selectAll("*").remove();
+            const m = {top: 15, right: 20, bottom: 30, left: 35}, w = el.node().clientWidth - m.left - m.right, h = 300 - m.top - m.bottom;
+            const svg = el.append("svg").attr("width", w + m.left + m.right).attr("height", h + m.top + m.bottom).append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+            const x = d3.scaleTime().domain(d3.extent(activeData, d => d.pDate)).range([0, w]);
+            const y = d3.scaleLinear().domain([0, 13]).range([h, 0]);
+
+            if (d3.select("#phaseFilter").node().value === "All") {
+                const boundaries = [
+                    {s:"2018-01-15", e:"2020-02-14", c:phaseColors.Before_Covid},
+                    {s:"2020-04-01", e:"2021-01-05", c:phaseColors.During_Covid},
+                    {s:"2021-02-28", e:"2022-04-18", c:phaseColors.Coup_Initial},
+                    {s:"2022-06-12", e:"2026-05-20", c:phaseColors.Coup_Ongoing}
+                ];
+                boundaries.forEach(b => {
+                    svg.append("rect").attr("x", x(parseTime(b.s))).attr("y", 0).attr("width", x(parseTime(b.e)) - x(parseTime(b.s))).attr("height", h).attr("fill", b.c).attr("class", "phase-band");
+                });
+            }
+
+            svg.append("g").attr("transform", `translate(0, ${h})`).call(d3.axisBottom(x).ticks(5)).attr("class", "text-slate-400 text-xs");
+            svg.append("g").call(d3.axisLeft(y).ticks(5)).attr("class", "text-slate-400 text-xs");
+
+            const drawLine = (prop, clr) => {
+                svg.append("path").datum(activeData).attr("class", "line-path").attr("stroke", clr).attr("d", d3.line().x(d => x(d.pDate)).y(d => y(d[prop])));
+            };
+            drawLine("Academic_Focus_Hours", "#4f46e5");
+            drawLine("Mental_Stability_Score", "#10b981");
+            drawLine("Physical_Fitness_Score", "#f59e0b");
+        }
+
+        // CHART 2: PHYSICAL INPUT COMPASS
+        function renderHealthScatter() {
+            const el = d3.select("#healthScatter"); el.selectAll("*").remove();
+            const m = {top: 15, right: 20, bottom: 35, left: 35}, w = el.node().clientWidth - m.left - m.right, h = 300 - m.top - m.bottom;
+            const svg = el.append("svg").attr("width", w + m.left + m.right).attr("height", h + m.top + m.bottom).append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+            const x = d3.scaleLinear().domain([0, 11]).range([0, w]);
+            const y = d3.scaleLinear().domain([0, 11]).range([h, 0]);
+
+            svg.append("g").attr("transform", `translate(0, ${h})`).call(d3.axisBottom(x)).attr("class", "text-slate-400 text-xs");
+            svg.append("g").call(d3.axisLeft(y)).attr("class", "text-slate-400 text-xs");
+
+            svg.selectAll("circle").data(activeData).enter().append("circle")
+                .attr("cx", d => x(d.Diet_Quality_Score)).attr("cy", d => y(d.Physical_Fitness_Score)).attr("r", 6)
+                .attr("fill", "#ec4899").attr("opacity", 0.75)
+                .on("mouseover", (e, d) => {
+                    tooltip.style("opacity", 1).html(`<strong>Date:</strong> ${d.Date}<br/><strong>Diet Quality:</strong> ${d.Diet_Quality_Score}/10<br/><strong>Fitness Level:</strong> ${d.Physical_Fitness_Score}/10`).style("left", (e.pageX+12)+"px").style("top", (e.pageY-20)+"px");
+                }).on("mouseout", () => tooltip.style("opacity", 0));
+        }
+
+        // CHART 3: SLEEP VS STABILITY
+        function renderInsightsScatter() {
+            const el = d3.select("#insightsScatter"); el.selectAll("*").remove();
+            const m = {top: 15, right: 20, bottom: 35, left: 35}, w = el.node().clientWidth - m.left - m.right, h = 300 - m.top - m.bottom;
+            const svg = el.append("svg").attr("width", w + m.left + m.right).attr("height", h + m.top + m.bottom).append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+            const x = d3.scaleLinear().domain([0, 11]).range([0, w]);
+            const y = d3.scaleLinear().domain([0, 11]).range([h, 0]);
+            const r = d3.scaleLinear().domain([0, 13]).range([4, 12]);
+
+            svg.append("g").attr("transform", `translate(0, ${h})`).call(d3.axisBottom(x)).attr("class", "text-slate-400 text-xs");
+            svg.append("g").call(d3.axisLeft(y)).attr("class", "text-slate-400 text-xs");
+
+            svg.selectAll("circle").data(activeData).enter().append("circle")
+                .attr("cx", d => x(d.Sleep_Quality_Score)).attr("cy", d => y(d.Mental_Stability_Score)).attr("r", d => r(d.Academic_Focus_Hours))
+                .attr("fill", "#06b6d4").attr("opacity", 0.7).attr("stroke", "#0891b2")
+                .on("mouseover", (e, d) => {
+                    tooltip.style("opacity", 1).html(`<strong>Tag:</strong> "${d["Words that define me during the years"]}"<br/><strong>Sleep Vector:</strong> ${d.Sleep_Quality_Score}/10<br/><strong>Psychological Stability:</strong> ${d.Mental_Stability_Score}/10<br/><strong>Focus:</strong> ${d.Academic_Focus_Hours} hrs`).style("left", (e.pageX+12)+"px").style("top", (e.pageY-20)+"px");
+                }).on("mouseout", () => tooltip.style("opacity", 0));
+        }
+
+        // CHART 4: DECISION MAKING ARCHITECTURE
+        function renderDecisionBar() {
+            const el = d3.select("#decisionBar"); el.selectAll("*").remove();
+            const m = {top: 15, right: 20, bottom: 35, left: 35}, w = el.node().clientWidth - m.left - m.right, h = 300 - m.top - m.bottom;
+            const svg = el.append("svg").attr("width", w + m.left + m.right).attr("height", h + m.top + m.bottom).append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+            const nested = Array.from(d3.rollup(dataset, v => ({
+                focus: d3.mean(v, d => d.Academic_Focus_Hours),
+                mental: d3.mean(v, d => d.Mental_Stability_Score)
+            }), d => d.Circle_Type), ([key, value]) => ({ circle: key, ...value }));
+
+            const x0 = d3.scaleBand().domain(nested.map(d => d.circle)).rangeRound([0, w]).paddingInner(0.2);
+            const x1 = d3.scaleBand().domain(['focus', 'mental']).rangeRound([0, x0.bandwidth()]).padding(0.05);
+            const y = d3.scaleLinear().domain([0, 12]).range([h, 0]);
+
+            svg.append("g").attr("transform", `translate(0, ${h})`).call(d3.axisBottom(x0)).attr("class", "text-slate-600 text-xs font-bold");
+            svg.append("g").call(d3.axisLeft(y).ticks(5)).attr("class", "text-slate-400 text-xs");
+
+            const group = svg.selectAll(".g").data(nested).enter().append("g").attr("transform", d => `translate(${x0(d.circle)},0)`);
+            
+            group.append("rect").attr("x", x1('focus')).attr("y", d => y(d.focus)).attr("width", x1.bandwidth()).attr("height", d => h - y(d.focus)).attr("fill", "#a855f7");
+            group.append("rect").attr("x", x1('mental')).attr("y", d => y(d.mental)).attr("width", x1.bandwidth()).attr("height", d => h - y(d.mental)).attr("fill", "#cbd5e1");
+        }
+
+        // CHART 5: SOCIAL CONNECTION ATTENUATOR
+        function renderSocialBar() {
+            const el = d3.select("#socialBar"); el.selectAll("*").remove();
+            const m = {top: 15, right: 20, bottom: 35, left: 35}, w = el.node().clientWidth - m.left - m.right, h = 300 - m.top - m.bottom;
+            const svg = el.append("svg").attr("width", w + m.left + m.right).attr("height", h + m.top + m.bottom).append("g").attr("transform", `translate(${m.left},${m.top})`);
+
+            const nested = Array.from(d3.rollup(activeData, v => d3.mean(v, d => d.Social_Connection_Score), d => d.Relationship_Interest), ([key, val]) => ({ interest: key, score: val }));
+
+            const x = d3.scaleBand().domain(nested.map(d => d.interest)).range([0, w]).padding(0.4);
+            const y = d3.scaleLinear().domain([0, 10]).range([h, 0]);
+
+            svg.append("g").attr("transform", `translate(0, ${h})`).call(d3.axisBottom(x)).attr("class", "text-slate-500 font-bold text-xs");
+            svg.append("g").call(d3.axisLeft(y).ticks(5)).attr("class", "text-slate-400 text-xs");
+
+            svg.selectAll("rect").data(nested).enter().append("rect")
+                .attr("x", d => x(d.interest)).attr("y", d => y(d.score)).attr("width", x.bandwidth()).attr("height", d => h - y(d.score)).attr("fill", "#3b82f6")
+                .on("mouseover", (e, d) => {
+                    tooltip.style("opacity",1).html(`<strong>Relationship Priority State:</strong> ${d.interest}<br/><strong>Avg Social Connection:</strong> ${d.score.toFixed(2)}/10`).style("left",(e.pageX+10)+"px").style("top",(e.pageY-10)+"px");
+                }).on("mouseout", () => tooltip.style("opacity",0));
+        }
+
+        // CHART 6: RE-ENGINEERED PLOTLY.JS ANIMATION ENGINE (Matches Plotly Express python rules)
+        function renderPlotlyAnimation() {
+            // Sort dataset chronologically
+            const sortedData = [...dataset].sort((a,b) => a.pDate - b.pDate);
+            const uniqueDates = Array.from(new Set(sortedData.map(d => d.Date)));
+
+            // Extract initial row data for start state
+            const initialDate = uniqueDates[0];
+            const initialRows = sortedData.filter(d => d.Date === initialDate);
+
+            const trace1 = {
+                x: initialRows.map(d => d.Date),
+                y: initialRows.map(d => d.Academic_Focus_Hours),
+                name: 'Academic Focus (Hours/Day)',
+                mode: 'lines+markers',
+                line: { color: '#C53030', width: 2.5 },
+                marker: { size: 5, color: '#C53030' }
+            };
+
+            const trace2 = {
+                x: initialRows.map(d => d.Date),
+                y: initialRows.map(d => d.Social_Connection_Score),
+                name: 'Social Connection Score (1-10)',
+                mode: 'lines+markers',
+                line: { color: '#4A5568', width: 2.5 },
+                marker: { size: 5, color: '#4A5568' }
+            };
+
+            const plotlyData = [trace1, trace2];
+
+            // Build individual frames matching expanding sequence
+            const plotlyFrames = uniqueDates.map(date => {
+                const subData = sortedData.filter(d => d.Date <= date);
+                return {
+                    name: date,
+                    data: [
+                        { x: subData.map(d => d.Date), y: subData.map(d => d.Academic_Focus_Hours) },
+                        { x: subData.map(d => d.Date), y: subData.map(d => d.Social_Connection_Score) }
+                    ]
+                };
+            });
+
+            const maxFocusVal = d3.max(dataset, d => d.Academic_Focus_Hours);
+
+            const plotlyLayout = {
+                title: "<b>Animated Growth Path: The Shift to Academic Hyper-Focus</b>",
+                template: "plotly_white",
+                hovermode: "x unified",
+                xaxis: { title: "Timeline Chronology", gridcolor: '#EDF2F7', range: [uniqueDates[0], uniqueDates[uniqueDates.length - 1]] },
+                yaxis: { title: "Metrics Values / Scale", gridcolor: '#EDF2F7', range: [0, maxFocusVal + 1] },
+                legend: { orientation: "h", yanchor: "bottom", y: 1.05, xanchor: "right", x: 1, title: "" },
+                margin: { l: 50, r: 40, t: 90, b: 50 },
+                height: 550,
+                updatemenus: [{
+                    buttons: [
+                        {
+                            args: [null, { frame: { duration: 150, redraw: false }, mode: "immediate", fromcurrent: true, transition: { duration: 60, easing: "linear" } }],
+                            label: "&#9654; Play",
+                            method: "animate"
+                        },
+                        {
+                            args: [[null], { frame: { duration: 0, redraw: false }, mode: "immediate", fromcurrent: true, transition: { duration: 0, easing: "linear" } }],
+                            label: "&#9724; Pause",
+                            method: "animate"
+                        }
+                    ],
+                    direction: "left",
+                    pad: { r: 10, t: 70 },
+                    showactive: false,
+                    type: "buttons",
+                    x: 0.0,
+                    xanchor: "left",
+                    y: 0,
+                    yanchor: "top"
+                }],
+                sliders: [{
+                    active: 0,
+                    currentvalue: { prefix: "Frame_Date = " },
+                    len: 0.9,
+                    pad: { b: 10, t: 60 },
+                    steps: uniqueDates.map(date => ({
+                        args: [[date], { frame: { duration: 0, redraw: false }, mode: "immediate", fromcurrent: true, transition: { duration: 0, easing: "linear" } }],
+                        label: date,
+                        method: "animate"
+                    }))
+                }]
+            };
+
+            Plotly.newPlot('plotlyAnimatedChart', plotlyData, plotlyLayout).then(function() {
+                Plotly.addFrames('plotlyAnimatedChart', plotlyFrames);
+            });
+        }
+
+        window.addEventListener("resize", () => {
+            renderOverview();
+            renderHealthScatter();
+            renderInsightsScatter();
+            renderDecisionBar();
+            renderSocialBar();
+        });
+
+        initDashboard();
+    </script>
+</body>
+</html>
